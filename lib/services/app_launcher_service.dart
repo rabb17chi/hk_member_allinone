@@ -1,4 +1,5 @@
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart';
 import 'dart:io' show Platform;
 
 /// Service to launch external membership apps
@@ -66,70 +67,62 @@ class AppLauncherService {
           print('Failed to launch $appName: $e');
         }
         
-        // If launch failed, fallback to App Store
-        print('Falling back to App Store for $appName');
-        launchUri = Uri.parse(appInfo.iosAppStoreUrl);
-        return await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+        // If launch failed - app not installed or cannot be launched
+        print('Failed to launch $appName - app may not be installed');
+        return false; // Return false instead of opening App Store
       } else if (Platform.isAndroid) {
         print('Attempting to launch Android app: $appName with package: ${appInfo.androidPackageName}');
         
-        // Method 1: Try URL scheme (if app registered one, e.g., thepoint://)
-        // Extract scheme from iOS deep link (e.g., "thepoint://" -> "thepoint")
-        final scheme = appInfo.iosDeepLink.replaceAll('://', '');
-        launchUri = Uri.parse('$scheme://');
-        print('Trying URL scheme: $scheme://');
-        
+        // Method 1: Use Platform Channel (most reliable - direct Android Intent)
         try {
-          if (await canLaunchUrl(launchUri)) {
-            final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
-            if (launched) {
-              print('Successfully launched $appName using URL scheme');
-              return true;
-            }
+          const platform = MethodChannel('com.example.hk_member_allinone/app_launcher');
+          final result = await platform.invokeMethod<bool>('launchApp', {
+            'packageName': appInfo.androidPackageName,
+          });
+          
+          if (result == true) {
+            print('Successfully launched $appName using Platform Channel');
+            return true;
+          } else {
+            print('Platform Channel launch returned false for $appName');
           }
         } catch (e) {
-          print('URL scheme launch failed: $e');
+          print('Platform Channel launch failed: $e');
         }
         
-        // Method 2: Try Intent URL format (more reliable for Android)
-        // Format: intent://#Intent;scheme=SCHEME;package=PACKAGE;end
+        // Method 2: Fallback to Intent URL format
+        final scheme = appInfo.iosDeepLink.replaceAll('://', '');
         final intentUrl = 'intent://#Intent;scheme=$scheme;package=${appInfo.androidPackageName};end';
         launchUri = Uri.parse(intentUrl);
-        print('Trying Intent URL: $intentUrl');
+        print('Trying Intent URL fallback: $intentUrl');
         
         try {
-          if (await canLaunchUrl(launchUri)) {
-            final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
-            if (launched) {
-              print('Successfully launched $appName using Intent URL');
-              return true;
-            }
+          final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+          if (launched) {
+            print('Successfully launched $appName using Intent URL');
+            return true;
           }
         } catch (e) {
           print('Intent URL launch failed: $e');
         }
         
-        // Method 3: Try package: scheme (direct package launch)
-        final packageUrl = 'package:${appInfo.androidPackageName}';
-        launchUri = Uri.parse(packageUrl);
-        print('Trying package: scheme: $packageUrl');
+        // Method 3: Try URL scheme directly
+        launchUri = Uri.parse('$scheme://');
+        print('Trying URL scheme fallback: $scheme://');
         
         try {
-          if (await canLaunchUrl(launchUri)) {
-            final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
-            if (launched) {
-              print('Successfully launched $appName using package: scheme');
-              return true;
-            }
+          final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+          if (launched) {
+            print('Successfully launched $appName using URL scheme');
+            return true;
           }
         } catch (e) {
-          print('Package scheme launch failed: $e');
+          print('URL scheme launch failed: $e');
         }
         
-        // All methods failed - fallback to Play Store
-        print('All launch methods failed, falling back to Play Store for $appName');
-        launchUri = Uri.parse(appInfo.androidPlayStoreUrl);
-        return await launchUrl(launchUri, mode: LaunchMode.externalApplication);
+        // All methods failed - app not installed or cannot be launched
+        print('All launch methods failed for $appName - app may not be installed');
+        return false;
       }
 
       return false;
@@ -158,24 +151,20 @@ class AppLauncherService {
         // The actual launch will handle the error
         return true; // Assume it can be launched, let launchApp handle errors
       } else {
-        // On Android, try multiple methods
-        // Method 1: URL scheme
-        final scheme = appInfo.iosDeepLink.replaceAll('://', '');
-        launchUri = Uri.parse('$scheme://');
-        if (await canLaunchUrl(launchUri)) {
-          return true;
+        // On Android, use Platform Channel to check if app is installed
+        try {
+          const platform = MethodChannel('com.example.hk_member_allinone/app_launcher');
+          final result = await platform.invokeMethod<bool>('isAppInstalled', {
+            'packageName': appInfo.androidPackageName,
+          });
+          return result ?? false;
+        } catch (e) {
+          print('Error checking if app is installed: $e');
+          // Fallback to URL scheme check
+          final scheme = appInfo.iosDeepLink.replaceAll('://', '');
+          launchUri = Uri.parse('$scheme://');
+          return await canLaunchUrl(launchUri);
         }
-        
-        // Method 2: Intent URL
-        final intentUrl = 'intent://#Intent;scheme=$scheme;package=${appInfo.androidPackageName};end';
-        launchUri = Uri.parse(intentUrl);
-        if (await canLaunchUrl(launchUri)) {
-          return true;
-        }
-        
-        // Method 3: Package scheme
-        launchUri = Uri.parse('package:${appInfo.androidPackageName}');
-        return await canLaunchUrl(launchUri);
       }
     } catch (e) {
       print('Error checking if app can be launched $appName: $e');
