@@ -7,9 +7,9 @@ class AppLauncherService {
   static final Map<String, AppInfo> _appInfoMap = {
     'The Point': AppInfo(
       iosAppStoreUrl: 'https://apps.apple.com/hk/app/the-point-by-shkp/id1181866241',
-      androidPlayStoreUrl: 'https://play.google.com/store/apps/details?id=com.shkp.shkalls',
+      androidPlayStoreUrl: 'https://play.google.com/store/apps/details?id=com.shkp.shkmalls',
       iosDeepLink: 'thepoint://',
-      androidPackageName: 'com.shkp.shkalls',
+      androidPackageName: 'com.shkp.shkmalls',
     ),
     'Harbour City': AppInfo(
       iosAppStoreUrl: 'https://apps.apple.com/hk/app/harbour-city/id1234567890', // Update with actual URL

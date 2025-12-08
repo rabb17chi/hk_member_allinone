@@ -49,7 +49,7 @@
             <data android:mimeType="text/plain"/>
         </intent>
         <!-- Membership apps that can be launched -->
-        <package android:name="com.shkp.shkalls" />
+        <package android:name="com.shkp.shkmalls" />
         <!-- Add URL schemes for membership apps -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
