@@ -54,6 +54,9 @@ dependencies:
   # Local storage
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  
+  # URL launcher for opening other apps
+  url_launcher: ^6.2.0
 
 dev_dependencies:
   flutter_test:

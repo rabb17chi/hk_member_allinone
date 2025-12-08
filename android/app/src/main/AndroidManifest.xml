@@ -48,5 +48,29 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Membership apps that can be launched -->
+        <package android:name="com.shkp.shkalls" />
+        <!-- Add URL schemes for membership apps -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="thepoint" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="harbourcity" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="timessquare" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="yuu" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="moneyback" />
+        </intent>
+        <!-- Add more package names as needed -->
     </queries>
 </manifest>

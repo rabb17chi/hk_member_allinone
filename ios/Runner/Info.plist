@@ -53,5 +53,14 @@
 	<string>We need access to your photo library to select QR code images from your albums</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>We need access to save QR code images to your photo library</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>thepoint</string>
+		<string>harbourcity</string>
+		<string>timessquare</string>
+		<string>yuu</string>
+		<string>moneyback</string>
+		<!-- Add other app schemes here -->
+	</array>
 </dict>
 </plist>

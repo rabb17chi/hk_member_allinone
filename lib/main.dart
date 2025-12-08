@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'screens/splash_screen.dart';
+import 'services/preferences_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -8,6 +9,8 @@ void main() async {
   // Initialize Hive early (required for path_provider)
   try {
     await Hive.initFlutter();
+    // Initialize preferences service
+    await PreferencesService.init();
   } catch (e) {
     debugPrint('Error initializing Hive: $e');
   }
