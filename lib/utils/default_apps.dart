@@ -25,6 +25,7 @@ class DefaultApps {
     'Tuen Mun Town Plaza': AppClassifications.mallShopping,
     'YOHO Mall': AppClassifications.mallShopping,
     'D2 Place': AppClassifications.mallShopping,
+    'ShopBack': AppClassifications.mallShopping,
 
     // Supermarket
     'ParknShop': AppClassifications.supermarket,
@@ -49,6 +50,7 @@ class DefaultApps {
     'Foodpanda': AppClassifications.dining,
     'KFC': AppClassifications.dining,
     'McDonald\'s': AppClassifications.dining,
+    'Fairwood': AppClassifications.dining,
     'Pizza Hut': AppClassifications.dining,
     'Starbucks': AppClassifications.dining,
     'Pacific Coffee': AppClassifications.dining,

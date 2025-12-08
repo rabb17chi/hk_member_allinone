@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'dart:io' show Platform;
 import '../../services/permission_service.dart';
 import '../../services/preferences_service.dart';
-import '../../services/app_launcher_service.dart';
+import '../../services/membership_service.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -34,6 +33,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _tapBehavior = behavior;
     });
   }
+
   Future<void> _showPermissionsDialog() async {
     // Check current permission statuses
     final photoStatus = await PermissionService.getPhotoLibraryStatus();
@@ -141,177 +141,6 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  void _showConfiguredAppsDialog() {
-    final apps = AppLauncherService.getAllConfiguredApps();
-    
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Configured Membership Apps'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: apps.length,
-            itemBuilder: (context, index) {
-              final appName = apps[index];
-              final appInfo = AppLauncherService.getAppInfo(appName);
-              if (appInfo == null) return const SizedBox.shrink();
-              
-              return Card(
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                child: ListTile(
-                  title: Text(
-                    appName,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (Platform.isAndroid)
-                        Text('Package: ${appInfo.androidPackageName}'),
-                      if (Platform.isIOS)
-                        Text('Scheme: ${appInfo.iosDeepLink}'),
-                      const SizedBox(height: 4),
-                      Text(
-                        Platform.isAndroid
-                            ? 'Play Store'
-                            : 'App Store',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.open_in_new, size: 18),
-                    onPressed: () {
-                      AppLauncherService.openAppStore(appName);
-                    },
-                    tooltip: 'Open in Store',
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showPackageNameHelpDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('How to Find Package Name'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (Platform.isAndroid) ...[
-                const Text(
-                  'Android Package Name:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-                const SizedBox(height: 8),
-                const Text('Method 1: From Google Play Store URL'),
-                const SizedBox(height: 4),
-                const Text(
-                  '1. Open Google Play Store\n'
-                  '2. Search for the app\n'
-                  '3. Open the app page\n'
-                  '4. Look at the URL:\n'
-                  '   play.google.com/store/apps/details?id=PACKAGE_NAME\n'
-                  '   The part after "id=" is the package name',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                const Text('Method 2: Using ADB (for developers)'),
-                const SizedBox(height: 4),
-                const Text(
-                  'adb shell pm list packages | grep -i appname',
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    backgroundColor: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text('Method 3: Use Package Name Viewer App'),
-                const SizedBox(height: 4),
-                const Text(
-                  'Install "Package Name Viewer" from Play Store to see all installed app package names.',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ] else ...[
-                const Text(
-                  'iOS URL Scheme:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-                const SizedBox(height: 8),
-                const Text('Method 1: Check App Documentation'),
-                const SizedBox(height: 4),
-                const Text(
-                  'Most apps document their URL schemes in their developer documentation or support pages.',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                const Text('Method 2: Contact App Developer'),
-                const SizedBox(height: 4),
-                const Text(
-                  'Contact the app developer or check their support page for URL scheme information.',
-                  style: TextStyle(fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                const Text('Method 3: Common Format'),
-                const SizedBox(height: 4),
-                const Text(
-                  'Most apps use their app name as the scheme:\n'
-                  'Example: "thepoint://" for The Point app',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.info_outline, color: Colors.orange, size: 20),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Note: To add new apps, you need to edit the code in app_launcher_service.dart',
-                        style: TextStyle(fontSize: 11),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showTapBehaviorDialog() {
     showDialog(
       context: context,
@@ -354,6 +183,121 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showResetDialog() async {
+    if (!mounted) return;
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset Options'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.settings_backup_restore),
+              title: const Text('Reset Preferences'),
+              subtitle: const Text('Reset all app settings to default'),
+              onTap: () => Navigator.pop(context, 'preferences'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text('Delete All Membership Cards'),
+              subtitle: const Text('Permanently delete all membership cards'),
+              onTap: () => Navigator.pop(context, 'memberships'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.refresh, color: Colors.orange),
+              title: const Text('Reset Everything'),
+              subtitle: const Text('Reset preferences and delete all cards'),
+              onTap: () => Navigator.pop(context, 'everything'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+
+    if (result == null) return;
+
+    // Show confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          result == 'preferences'
+              ? 'Reset Preferences?'
+              : result == 'memberships'
+                  ? 'Delete All Membership Cards?'
+                  : 'Reset Everything?',
+        ),
+        content: Text(
+          result == 'preferences'
+              ? 'This will reset all app settings to their default values. This action cannot be undone.'
+              : result == 'memberships'
+                  ? 'This will permanently delete all your membership cards. This action cannot be undone.'
+                  : 'This will reset all preferences and delete all membership cards. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      if (result == 'preferences' || result == 'everything') {
+        await PreferencesService.resetAllPreferences();
+        await _loadPreferences(); // Reload preferences
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Preferences reset successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+
+      if (result == 'memberships' || result == 'everything') {
+        await MembershipService.clearAll();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('All membership cards deleted'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -429,36 +373,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _showTapBehaviorDialog(),
                   ),
-                  
-                  const Divider(),
-
-                  // Configured Apps Section
-                  const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: Text(
-                      'Configured Apps',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.apps),
-                    title: const Text('View Configured Apps'),
-                    subtitle: Text(
-                      '${AppLauncherService.getAllConfiguredApps().length} apps configured',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _showConfiguredAppsDialog,
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.help_outline),
-                    title: const Text('How to Find Package Name'),
-                    subtitle: const Text('Learn how to find app package names'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _showPackageNameHelpDialog,
-                  ),
 
                   const Divider(),
 
@@ -479,6 +393,28 @@ class _SettingsPageState extends State<SettingsPage> {
                     subtitle: const Text('View and manage app permissions'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: _showPermissionsDialog,
+                  ),
+
+                  const Divider(),
+
+                  // Reset Section
+                  const Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text(
+                      'Reset',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.refresh, color: Colors.orange),
+                    title: const Text('Reset Options'),
+                    subtitle:
+                        const Text('Reset preferences or delete all data'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _showResetDialog,
                   ),
                 ],
               ),

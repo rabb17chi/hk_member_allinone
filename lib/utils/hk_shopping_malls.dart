@@ -294,7 +294,7 @@ class HKShoppingMalls {
       chineseName: '太古廣場',
       latitude: 22.2778,
       longitude: 114.1667,
-      membershipAppName: null, // No unified membership program
+      membershipAppName: 'Pacific Place',
       address: 'Admiralty',
     ),
     ShoppingMall(

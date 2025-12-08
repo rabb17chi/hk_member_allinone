@@ -58,9 +58,10 @@ class MembershipService {
   }
 
   /// Add a new membership card
+  /// [qrCodeData] can be empty for placeholder cards (user will add QR code later)
   static Future<void> addMembership({
     required String appName,
-    required String qrCodeData,
+    required String qrCodeData, // Can be empty string for placeholders
     String? classification,
     String? qrCodeImagePath,
   }) async {

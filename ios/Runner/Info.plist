@@ -60,6 +60,13 @@
 		<string>timessquare</string>
 		<string>yuu</string>
 		<string>moneyback</string>
+		<string>pacificplace</string>
+		<string>shopback</string>
+		<string>mcdonalds</string>
+		<string>kfc</string>
+		<string>fairwood</string>
+		<string>yoshinoya</string>
+		<string>pizzahut</string>
 		<!-- Add other app schemes here -->
 	</array>
 </dict>

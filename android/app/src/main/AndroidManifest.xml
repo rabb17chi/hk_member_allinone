@@ -50,6 +50,17 @@
         </intent>
         <!-- Membership apps that can be launched -->
         <package android:name="com.shkp.shkmalls" />
+        <package android:name="com.pacificplace.app" />
+        <package android:name="com.shopback.app" />
+        <package android:name="com.yuurewards.app" />
+        <package android:name="com.asw.moneyback" />
+        <package android:name="com.timessquare" />
+        <package android:name="hk.com.harbourcity.mainapp" />
+        <package android:name="com.mcdonalds.mobileapp" />
+        <package android:name="com.kfchk.app.and2021" />
+        <package android:name="com.fairwood.app" />
+        <package android:name="com.yoshinoyahk.android" />
+        <package android:name="com.pizzahut.app" />
         <!-- Add URL schemes for membership apps -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -70,6 +81,34 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="moneyback" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="pacificplace" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="shopback" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="mcdonalds" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="kfc" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="fairwood" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="yoshinoya" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="pizzahut" />
         </intent>
         <!-- Add more package names as needed -->
     </queries>

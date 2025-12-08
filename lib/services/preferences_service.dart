@@ -43,5 +43,13 @@ class PreferencesService {
   static bool shouldShowQRCode() {
     return getTapBehavior() == 'qr_code';
   }
+
+  /// Reset all preferences to default values
+  static Future<void> resetAllPreferences() async {
+    if (_box == null) {
+      await init();
+    }
+    await _box!.clear();
+  }
 }
 

@@ -36,6 +36,11 @@ class LocationService {
     }
   }
 
+  /// Check if location services (GPS) are enabled
+  static Future<bool> isLocationServiceEnabled() async {
+    return await Geolocator.isLocationServiceEnabled();
+  }
+
   /// Calculate distance between two coordinates in meters
   static double calculateDistance(
     double lat1,
