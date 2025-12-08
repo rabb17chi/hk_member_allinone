@@ -1,3 +1,4 @@
+  import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/membership_card.dart';
 import '../utils/default_apps.dart';
@@ -29,6 +30,16 @@ class MembershipService {
         print('Error initializing membership service: $e2');
       }
     }
+  }
+
+  /// Get the Hive box as ValueListenable for reactive UI updates
+  static ValueListenable<Box<MembershipCard>> getAllMembershipsBox() {
+    if (_box == null) {
+      // Return a dummy box if not initialized
+      // This shouldn't happen in normal flow
+      throw Exception('MembershipService not initialized. Call init() first.');
+    }
+    return _box!.listenable();
   }
 
   /// Get all membership cards

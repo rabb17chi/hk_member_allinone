@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../screens/home_page.dart';
+import 'main_navigation.dart';
 import '../services/membership_service.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -26,12 +26,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // Wait for 2 seconds before navigating to home page
     await Future.delayed(const Duration(seconds: 2));
-    
+
     if (mounted) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const HomePage(),
+          builder: (context) => const MainNavigation(),
         ),
       );
     }
@@ -89,4 +89,3 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
-

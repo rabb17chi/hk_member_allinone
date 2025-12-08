@@ -47,6 +47,9 @@ dependencies:
 
   # QR Code reading from images
   google_mlkit_barcode_scanning: ^0.14.0
+  
+  # QR Code display
+  qr_flutter: ^4.1.0
 
   # Local storage
   hive: ^2.2.3

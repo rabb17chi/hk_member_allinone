@@ -103,5 +103,22 @@ class PermissionService {
       ),
     );
   }
+
+  /// Check if location permission is granted
+  static Future<bool> isLocationGranted() async {
+    final status = await Permission.location.status;
+    return status == PermissionStatus.granted;
+  }
+
+  /// Get current location permission status
+  static Future<PermissionStatus> getLocationStatus() async {
+    return await Permission.location.status;
+  }
+
+  /// Request location permission
+  static Future<bool> requestLocationPermission() async {
+    final status = await Permission.location.request();
+    return status == PermissionStatus.granted;
+  }
 }
 
