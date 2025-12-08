@@ -52,24 +52,42 @@ class AppLauncherService {
       Uri launchUri;
 
       if (Platform.isIOS) {
-        // Try deep link first
-        launchUri = Uri.parse(appInfo.iosDeepLink);
         print('Attempting to launch iOS app: $appName with scheme: ${appInfo.iosDeepLink}');
         
-        // Directly try to launch - canLaunchUrl may not work reliably on iOS
+        // Method 1: Use Platform Channel (most reliable - direct iOS URL opening)
+        try {
+          const platform = MethodChannel('com.example.hk_member_allinone/app_launcher');
+          final result = await platform.invokeMethod<bool>('launchApp', {
+            'urlScheme': appInfo.iosDeepLink,
+          });
+          
+          if (result == true) {
+            print('Successfully launched $appName using Platform Channel');
+            return true;
+          } else {
+            print('Platform Channel launch returned false for $appName');
+          }
+        } catch (e) {
+          print('Platform Channel launch failed: $e');
+        }
+        
+        // Method 2: Fallback to url_launcher
+        launchUri = Uri.parse(appInfo.iosDeepLink);
+        print('Trying url_launcher fallback: ${appInfo.iosDeepLink}');
+        
         try {
           final launched = await launchUrl(launchUri, mode: LaunchMode.externalApplication);
           if (launched) {
-            print('Successfully launched $appName');
+            print('Successfully launched $appName using url_launcher');
             return true;
           }
         } catch (e) {
-          print('Failed to launch $appName: $e');
+          print('url_launcher launch failed: $e');
         }
         
         // If launch failed - app not installed or cannot be launched
         print('Failed to launch $appName - app may not be installed');
-        return false; // Return false instead of opening App Store
+        return false;
       } else if (Platform.isAndroid) {
         print('Attempting to launch Android app: $appName with package: ${appInfo.androidPackageName}');
         
@@ -145,11 +163,19 @@ class AppLauncherService {
     try {
       Uri launchUri;
       if (Platform.isIOS) {
-        launchUri = Uri.parse(appInfo.iosDeepLink);
-        // On iOS, canLaunchUrl may return false even if app is installed
-        // So we'll be more lenient - just check if the scheme is valid
-        // The actual launch will handle the error
-        return true; // Assume it can be launched, let launchApp handle errors
+        // Use Platform Channel to check if app is installed
+        try {
+          const platform = MethodChannel('com.example.hk_member_allinone/app_launcher');
+          final result = await platform.invokeMethod<bool>('isAppInstalled', {
+            'urlScheme': appInfo.iosDeepLink,
+          });
+          return result ?? false;
+        } catch (e) {
+          print('Error checking if app is installed: $e');
+          // Fallback to url_launcher check
+          launchUri = Uri.parse(appInfo.iosDeepLink);
+          return await canLaunchUrl(launchUri);
+        }
       } else {
         // On Android, use Platform Channel to check if app is installed
         try {
