@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../models/membership_card.dart';
-import '../../services/permission_service.dart';
 import '../../services/membership_service.dart';
 import '../../services/location_service.dart';
 import '../../services/places_service.dart';
@@ -14,7 +12,7 @@ import '../../services/device_app_scanner.dart';
 import '../../utils/hk_shopping_malls.dart';
 import '../../utils/app_classifications.dart';
 import '../../widgets/membership_card_widget.dart';
-import '../edit/add_membership_page.dart';
+import '../add_membership/new_membership_page.dart';
 import 'dart:io' show Platform;
 
 class HomePage extends StatefulWidget {
@@ -25,7 +23,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final ImagePicker _imagePicker = ImagePicker();
   bool _isLoading = false;
   bool _isScanning = false;
   String _currentLocationText = 'Checking GPS...';
@@ -297,7 +294,7 @@ class _HomePageState extends State<HomePage> {
         ),
         // Cards List (Horizontal Scroll)
         SizedBox(
-          height: 200, // Fixed height for horizontal scroll
+          height: 80,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -327,7 +324,30 @@ class _HomePageState extends State<HomePage> {
 
   void _handleMembershipCardTap(
       BuildContext context, MembershipCard membership) async {
-    // Check user preference (shouldOpenApp is synchronous, no need for await)
+    // First check if QR code data exists
+    final hasQRCodeData = membership.qrCodeData.isNotEmpty;
+
+    if (!hasQRCodeData) {
+      // No QR code data - open the app directly
+      debugPrint(
+          'No QR code data for ${membership.appName}, attempting to launch app');
+      final launched = await AppLauncherService.launchApp(membership.appName);
+
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                'Failed to launch ${membership.appName}. Please add QR code data first.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      } else {
+        debugPrint('Successfully launched ${membership.appName}');
+      }
+      return;
+    }
+
+    // QR code data exists - check user preference
     final shouldOpenApp = PreferencesService.shouldOpenApp();
 
     if (shouldOpenApp) {
@@ -374,7 +394,7 @@ class _HomePageState extends State<HomePage> {
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  openAppSettings(); // Open device settings
+                  openAppSettings(); // Open device settings from permission_handler
                 },
                 child: const Text('Open Settings'),
               ),
@@ -401,7 +421,23 @@ class _HomePageState extends State<HomePage> {
         }
 
         if (matchingMembership != null && mounted) {
-          _showQRCodeDialog(context, matchingMembership);
+          // Check if QR code data exists
+          if (matchingMembership.qrCodeData.isNotEmpty) {
+            _showQRCodeDialog(context, matchingMembership);
+          } else {
+            // No QR code data - try to open app
+            final launched =
+                await AppLauncherService.launchApp(matchingMembership.appName);
+            if (!launched && mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                      'No QR code data for ${matchingMembership.appName}. Please add QR code first.'),
+                  backgroundColor: Colors.orange,
+                ),
+              );
+            }
+          }
         } else {
           // Show info about the mall (user hasn't added this membership yet)
           _showMallInfoDialog();
@@ -576,63 +612,18 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _pickImageFromGallery() async {
-    setState(() {
-      _isLoading = true;
-    });
+    // Navigate directly to the new membership page
+    // User can choose to upload image, enter manually, or generate QR code
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const NewMembershipPage(),
+      ),
+    );
 
-    try {
-      // Let image_picker handle permission request automatically
-      // It will show iOS native permission dialog if needed
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85, // Reduce quality slightly for faster processing
-      );
-
-      if (image != null && mounted) {
-        // Navigate to add membership page with selected image
-        final result = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AddMembershipPage(
-              selectedImage: image,
-            ),
-          ),
-        );
-
-        // Refresh if membership was added successfully
-        if (result == true && mounted) {
-          setState(() {});
-        }
-      } else {
-        // User cancelled or permission was denied
-        // Check if permission is permanently denied
-        final status = await PermissionService.getPhotoLibraryStatus();
-        if (status == PermissionStatus.permanentlyDenied && mounted) {
-          // Show dialog with option to open settings
-          await PermissionService.showPermissionDeniedDialog(context);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        // Check if error is related to permissions
-        final status = await PermissionService.getPhotoLibraryStatus();
-        if (status == PermissionStatus.permanentlyDenied) {
-          await PermissionService.showPermissionDeniedDialog(context);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error picking image: $e'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    // Refresh if membership was added successfully
+    if (result == true && mounted) {
+      setState(() {});
     }
   }
 
@@ -765,19 +756,8 @@ class _HomePageState extends State<HomePage> {
                           ElevatedButton.icon(
                             onPressed:
                                 _isLoading ? null : _pickImageFromGallery,
-                            icon: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                    ),
-                                  )
-                                : const Icon(Icons.add_photo_alternate),
-                            label: Text(
-                                _isLoading ? 'Loading...' : 'Add Membership'),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add Membership'),
                             style: ElevatedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 24,
@@ -857,7 +837,9 @@ class _HomePageState extends State<HomePage> {
                   // Row 2: Nearest 3 Shopping Mall Apps (based on GPS)
                   _buildRow(
                     context: context,
-                    title: 'Nearby Malls',
+                    title: _nearbyMallsWithApps.isNotEmpty
+                        ? _nearbyMallsWithApps.first.displayName
+                        : 'Nearby Malls',
                     subtitle: 'Based on GPS',
                     memberships: nearest3MallApps,
                   ),

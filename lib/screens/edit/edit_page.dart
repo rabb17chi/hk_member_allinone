@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../models/membership_card.dart';
 import '../../services/membership_service.dart';
-import '../../services/permission_service.dart';
 import '../../utils/app_classifications.dart';
-import 'add_membership_page.dart';
-import 'edit_membership_dialog.dart';
+import '../add_membership/new_membership_page.dart';
+import 'edit_membership_page.dart';
 
 class EditPage extends StatefulWidget {
   const EditPage({super.key});
@@ -17,7 +14,6 @@ class EditPage extends StatefulWidget {
 }
 
 class _EditPageState extends State<EditPage> {
-  final ImagePicker _imagePicker = ImagePicker();
   String _searchQuery = '';
   String? _selectedClassification;
 
@@ -26,91 +22,91 @@ class _EditPageState extends State<EditPage> {
     return Scaffold(
       body: SafeArea(
         child: Column(
-        children: [
-          // Header with title and filter
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Edit Memberships',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                // Filter by classification
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.filter_list),
-                  onSelected: (value) {
-                    setState(() {
-                      _selectedClassification = value == 'All' ? null : value;
-                    });
-                  },
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: 'All',
-                      child: Text('All Categories'),
-                    ),
-                    ...AppClassifications.allClassifications.map(
-                      (classification) => PopupMenuItem(
-                        value: classification,
-                        child: Text(classification),
+          children: [
+            // Header with title and filter
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Edit Memberships',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Search bar
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search memberships...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          setState(() {
-                            _searchQuery = '';
-                          });
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                  ),
+                  // Filter by classification
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.filter_list),
+                    onSelected: (value) {
+                      setState(() {
+                        _selectedClassification = value == 'All' ? null : value;
+                      });
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'All',
+                        child: Text('All Categories'),
+                      ),
+                      ...AppClassifications.allClassifications.map(
+                        (classification) => PopupMenuItem(
+                          value: classification,
+                          child: Text(classification),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
             ),
-          ),
-          // Filter chip
-          if (_selectedClassification != null)
+            // Search bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Chip(
-                label: Text('Filter: $_selectedClassification'),
-                onDeleted: () {
+              padding: const EdgeInsets.all(8.0),
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'Search memberships...',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            setState(() {
+                              _searchQuery = '';
+                            });
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onChanged: (value) {
                   setState(() {
-                    _selectedClassification = null;
+                    _searchQuery = value;
                   });
                 },
               ),
             ),
-          // Memberships list
-          Expanded(
-            child: _buildMembershipsList(),
-          ),
-        ],
+            // Filter chip
+            if (_selectedClassification != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Chip(
+                  label: Text('Filter: $_selectedClassification'),
+                  onDeleted: () {
+                    setState(() {
+                      _selectedClassification = null;
+                    });
+                  },
+                ),
+              ),
+            // Memberships list
+            Expanded(
+              child: _buildMembershipsList(),
+            ),
+          ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -231,10 +227,6 @@ class _EditPageState extends State<EditPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(membership.classification),
-            Text(
-              'QR Code: ${membership.qrCodeData.substring(0, membership.qrCodeData.length > 20 ? 20 : membership.qrCodeData.length)}...',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
           ],
         ),
         trailing: PopupMenuButton(
@@ -274,62 +266,28 @@ class _EditPageState extends State<EditPage> {
   }
 
   Future<void> _addNewMembership() async {
-    try {
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-      );
-
-      if (image != null && mounted) {
-        final result = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => AddMembershipPage(
-              selectedImage: image,
-            ),
-          ),
-        );
-
-        if (result == true && mounted) {
-          setState(() {});
-        }
-      } else {
-        final status = await PermissionService.getPhotoLibraryStatus();
-        if (status == PermissionStatus.permanentlyDenied && mounted) {
-          await PermissionService.showPermissionDeniedDialog(context);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        final status = await PermissionService.getPhotoLibraryStatus();
-        if (status == PermissionStatus.permanentlyDenied) {
-          await PermissionService.showPermissionDeniedDialog(context);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error: $e'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    }
-  }
-
-  Future<void> _editMembership(MembershipCard membership) async {
-    final result = await showDialog(
-      context: context,
-      builder: (context) => EditMembershipDialog(membership: membership),
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const NewMembershipPage(),
+      ),
     );
 
     if (result == true && mounted) {
       setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Membership updated successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
+    }
+  }
+
+  Future<void> _editMembership(MembershipCard membership) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditMembershipPage(membership: membership),
+      ),
+    );
+
+    if (result == true && mounted) {
+      setState(() {});
     }
   }
 
@@ -338,7 +296,8 @@ class _EditPageState extends State<EditPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Membership'),
-        content: Text('Are you sure you want to delete "${membership.appName}"?'),
+        content:
+            Text('Are you sure you want to delete "${membership.appName}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -367,4 +326,3 @@ class _EditPageState extends State<EditPage> {
     }
   }
 }
-
